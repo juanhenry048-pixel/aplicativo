@@ -1,0 +1,939 @@
+# PROYECTO: MEJORA INTEGRAL DE LIBRERÍA Y BAZAR MARÍA JOSÉ
+## Rediseño visual, experiencia de usuario, seguridad, catálogo, inventario, escáner y tickets profesionales
+
+Quiero que realices una mejora integral de mi aplicación **LIBRERÍA Y BAZAR MARÍA JOSÉ (MARÍA JOSÉ APP)**, trabajando directamente sobre el proyecto actual de Google AI Studio.
+
+El objetivo es transformar la aplicación en un sistema comercial moderno, profesional, atractivo, intuitivo, seguro y completamente funcional, tanto para los clientes como para los trabajadores y administradores.
+
+**NO QUIERO SOLAMENTE RECOMENDACIONES, DOCUMENTOS, MAQUETAS NI PROTOTIPOS. QUIERO QUE IMPLEMENTES LAS MEJORAS DIRECTAMENTE EN EL CÓDIGO DEL PROYECTO.**
+
+Debes analizar primero el código existente, identificar los problemas y realizar los cambios necesarios sin destruir las funcionalidades que ya funcionan.
+
+La aplicación debe conservar su identidad comercial, sus datos y su arquitectura funcional, pero mejorar considerablemente su presentación y experiencia de uso.
+
+---
+
+# 1. REVISIÓN Y PROTECCIÓN DEL PROYECTO ACTUAL
+
+Antes de realizar modificaciones:
+
+1. Analiza la estructura completa del proyecto.
+2. Revisa los componentes, páginas, rutas, servicios, API y base de datos.
+3. Identifica las funcionalidades que actualmente funcionan y las que presentan errores.
+4. Localiza los componentes de autenticación, autorización, catálogo, inventario, POS, tickets y escáner.
+5. Realiza una copia de seguridad de los archivos y datos que puedan verse afectados.
+6. Identifica las variables de entorno necesarias y evita exponer credenciales.
+7. Conserva los registros existentes de PostgreSQL.
+
+No elimines módulos, tablas, registros, funcionalidades ni configuraciones sin una justificación técnica y una migración segura.
+
+No reemplaces servicios reales por datos simulados.
+
+Mantén la arquitectura actual del proyecto siempre que sea viable. Si necesitas modificarla, explica la razón y las consecuencias antes de hacerlo.
+
+El proyecto debe continuar funcionando tanto en su versión web como en Android mediante Capacitor, respetando su configuración existente.
+
+---
+
+# 2. NUEVA IDENTIDAD VISUAL Y LOGOTIPO OFICIAL
+
+Te adjunto el nuevo logotipo de Librería y Bazar María José.
+
+Este debe convertirse en el logotipo principal de la aplicación.
+
+Reemplaza el logotipo anterior en:
+
+- Pantalla de bienvenida.
+- Inicio de sesión.
+- Splash Screen.
+- Tienda virtual.
+- Panel administrativo.
+- Panel de trabajadores.
+- Menús.
+- Encabezados.
+- Tickets de venta.
+- Icono de aplicación Android, adaptándolo correctamente.
+
+No deformes, estires ni recortes incorrectamente el logotipo.
+
+Conserva la identidad visual de la marca:
+
+- Violeta principal: #6D28D9.
+- Violeta profundo: #5B21B6.
+- Violeta vibrante: #7C3AED.
+- Violeta splash: #7E3AF2.
+- Rosa magenta: #EC008C.
+- Rosa secundario: #DB2777.
+- Blanco y fondos claros.
+- Tonalidades lavanda para tarjetas y superficies.
+
+Mantén las tipografías Plus Jakarta Sans, DM Sans y JetBrains Mono cuando corresponda.
+
+Utiliza tarjetas modernas, bordes redondeados, sombras sutiles, botones claros, iconografía consistente y espacios bien distribuidos.
+
+Quiero un diseño elegante, limpio, juvenil y comercial, apropiado para una librería y bazar moderno.
+
+No sobrecargues la interfaz con colores, animaciones o elementos decorativos innecesarios.
+
+---
+
+# 3. SEGURIDAD: SEPARACIÓN TOTAL ENTRE CLIENTE, TRABAJADOR Y ADMINISTRADOR
+
+ESTE PUNTO ES DE MÁXIMA PRIORIDAD.
+
+Actualmente necesito corregir la forma en que se accede a la aplicación.
+
+Un cliente nunca debe tener acceso a la parte interna del negocio.
+
+Un trabajador solamente debe tener acceso a las funciones que le corresponden.
+
+El administrador debe tener acceso a las funciones administrativas autorizadas.
+
+## 3.1. Pantalla pública antes de iniciar sesión
+
+Cuando una persona ingrese a la aplicación sin autenticarse, solamente debe visualizar la tienda virtual.
+
+Debe mostrar:
+
+- Inicio.
+- Catálogo.
+- Categorías.
+- Ofertas.
+- Listas escolares.
+- Búsqueda de productos.
+- Carrito.
+- Inicio de sesión o registro de cliente.
+
+NO debe mostrar:
+
+- Dashboard administrativo.
+- POS.
+- Inventario interno.
+- Caja.
+- Reportes.
+- Proveedores.
+- Gestión de usuarios.
+- Configuraciones.
+- Respaldos.
+- Auditoría.
+- Accesos rápidos al negocio.
+- Enlaces al panel administrativo o de trabajadores.
+
+No debe existir ningún botón público que permita ingresar directamente al sistema interno.
+
+## 3.2. Acceso del administrador
+
+Cuando una persona inicie sesión, el backend debe comprobar que tiene el rol ADMINISTRADOR.
+
+Solamente entonces podrá acceder al panel administrativo y a las funciones autorizadas.
+
+## 3.3. Acceso del trabajador
+
+Cuando una persona inicie sesión con rol TRABAJADOR, debe ingresar exclusivamente al panel operativo de trabajadores.
+
+Debe tener acceso únicamente a las funciones que el administrador le haya autorizado.
+
+No debe acceder a configuraciones exclusivas, gestión de usuarios, respaldos ni permisos administrativos.
+
+## 3.4. Acceso del cliente
+
+Cuando una persona inicie sesión con rol CLIENTE, debe ingresar exclusivamente a la tienda virtual y a su espacio personal.
+
+Podrá:
+
+- Consultar productos.
+- Buscar artículos.
+- Seleccionar colores y variantes.
+- Agregar productos al carrito.
+- Realizar pedidos.
+- Consultar pedidos anteriores.
+- Consultar sus puntos.
+- Administrar su perfil.
+- Gestionar direcciones.
+- Consultar notificaciones.
+- Utilizar las opciones habilitadas para clientes.
+
+No podrá ingresar a ningún módulo interno del negocio.
+
+## 3.5. Protección real del backend
+
+No basta con ocultar los botones.
+
+Implementa y verifica:
+
+- Autenticación obligatoria.
+- Validación de roles en el backend.
+- Middleware RBAC.
+- Protección de todas las rutas administrativas.
+- Protección de cada endpoint.
+- Control de permisos por operación.
+- Validación de sesión.
+- Respuestas HTTP 401 y 403.
+- Cierre de sesión seguro.
+- Redirección automática según el rol.
+
+El rol debe obtenerse de la identidad autenticada y de la base de datos, nunca de un valor modificable por el usuario desde el navegador.
+
+Realiza pruebas de acceso directo a URLs administrativas utilizando una sesión de cliente y una de trabajador.
+
+El resultado debe ser acceso denegado cuando no corresponda.
+
+---
+
+# 4. REDISEÑO PROFESIONAL DE LOS PRODUCTOS
+
+ESTA ES UNA DE LAS MEJORAS VISUALES MÁS IMPORTANTES.
+
+No quiero que los productos se presenten únicamente mediante tarjetas con nombres y precios.
+
+Cada producto debe tener una imagen que represente realmente el artículo vendido.
+
+## 4.1. Fotografías específicas
+
+Ejemplos:
+
+LAPICEROS:
+- Mostrar la fotografía de un lapicero.
+- Diferenciar modelos y marcas.
+- Mostrar los colores disponibles.
+- Permitir seleccionar rojo, azul, negro, verde y otros colores existentes.
+- Cambiar la imagen principal al seleccionar otro color, siempre que exista la fotografía correspondiente.
+
+CUADERNOS:
+- Mostrar fotografías de cuadernos reales.
+- Diferenciar marcas, tamaños, diseños y portadas.
+- Permitir seleccionar el diseño disponible.
+- Cambiar la imagen cuando el cliente seleccione otra portada.
+
+PLUMONES, COLORES Y ARTÍCULOS DE ARTE:
+- Mostrar fotografías específicas.
+- Diferenciar presentaciones de 12, 24, 36 o 48 unidades cuando existan.
+- Mostrar claramente la cantidad de unidades y características.
+
+MOCHILAS Y CARTUCHERAS:
+- Mostrar fotografías reales.
+- Diferenciar modelos, colores y diseños.
+- Permitir seleccionar la variante correspondiente.
+
+PEGAMENTOS, TIJERAS, REGLAS Y OTROS ÚTILES:
+- Mostrar imágenes representativas del artículo específico.
+- Evitar utilizar fotografías genéricas que no correspondan al producto.
+
+## 4.2. Tarjeta de producto
+
+Cada tarjeta debe incluir:
+
+- Fotografía.
+- Nombre comercial.
+- Marca.
+- Categoría.
+- Precio de venta.
+- Precio anterior, cuando exista una promoción real.
+- Etiqueta de oferta, cuando corresponda.
+- Disponibilidad.
+- Variantes disponibles.
+- Botón de favoritos.
+- Botón de agregar al carrito.
+- Acceso al detalle del producto.
+
+## 4.3. Detalle del producto
+
+Crear una pantalla profesional con:
+
+- Fotografía principal grande.
+- Galería de fotografías.
+- Miniaturas.
+- Nombre.
+- Marca.
+- Precio.
+- Descripción.
+- Características.
+- Presentación.
+- Colores disponibles.
+- Variantes.
+- Stock disponible.
+- Cantidad seleccionable.
+- Botón de agregar al carrito.
+
+## 4.4. Selección dinámica de colores
+
+Cuando el cliente seleccione un color:
+
+1. Resaltar el color seleccionado.
+2. Cambiar la fotografía principal por la imagen de esa variante.
+3. Actualizar la descripción si corresponde.
+4. Mostrar el stock de esa variante.
+5. Incorporar al carrito la variante seleccionada, no otra.
+
+La selección debe estar vinculada al inventario real.
+
+Si existen 5 lapiceros rojos y 2 azules, cada variante debe tener su propio control de stock cuando corresponda.
+
+No simules el cambio de fotografías.
+
+Si no existe una imagen específica, no afirmes que una fotografía genérica representa exactamente esa variante. Identifica los productos que necesitan completar sus imágenes.
+
+---
+
+# 5. CATÁLOGO Y BASE DE PRODUCTOS DEL EXCEL
+
+Te adjunto el archivo:
+
+**Base_Datos_Productos_Tai_Loy_Maria_Jose(1).xlsx**
+
+Utiliza este archivo como fuente para incorporar productos a María José App.
+
+El archivo contiene las hojas:
+
+- Productos.
+- Resumen_Marcas.
+- Resumen_Categorias.
+- Fuentes_y_Notas.
+
+La hoja Productos contiene 54 referencias iniciales.
+
+Importa y organiza correctamente la información disponible:
+
+- ID interno.
+- Nombre comercial.
+- Marca.
+- Categoría.
+- Subcategoría.
+- Presentación.
+- Características.
+- Precio web publicado.
+- Precio regular.
+- Descuento.
+- SKU.
+- Código de barras.
+
+## Reglas de importación
+
+1. Analiza todas las hojas antes de importar.
+2. Detecta los productos que ya existen.
+3. Identifica posibles duplicados por nombre, marca, SKU y código de barras.
+4. Conserva las referencias originales del Excel.
+5. Relaciona productos con sus marcas y categorías.
+6. No inventes códigos de barras.
+7. No inventes existencias físicas.
+8. No confundas precios publicados por el proveedor con precios finales de venta de María José.
+9. Los productos sin precio confirmado deben quedar pendientes de completar.
+10. Los productos sin imagen deben identificarse para completar su fotografía.
+
+Antes de importar, presenta un resumen de:
+
+- Productos nuevos.
+- Productos existentes.
+- Posibles duplicados.
+- Productos pendientes de precio.
+- Productos pendientes de fotografía.
+- Productos con información incompleta.
+
+Realiza la importación de forma transaccional y segura.
+
+No sobrescribas precios, existencias ni información comercial existente sin autorización.
+
+Al finalizar, informa cuántos productos se incorporaron y cuántos quedaron pendientes.
+
+---
+
+# 6. GESTIÓN DE IMÁGENES Y VARIANTES DESDE ADMINISTRACIÓN
+
+El administrador debe poder gestionar las imágenes y variantes de los productos sin modificar el código.
+
+Incorpora o mejora el formulario de productos para permitir:
+
+- Subir fotografía principal.
+- Subir fotografías adicionales.
+- Registrar marca.
+- Registrar categoría y subcategoría.
+- Crear variantes.
+- Definir colores.
+- Asociar una imagen a cada color.
+- Registrar presentaciones.
+- Registrar códigos SKU.
+- Registrar códigos de barras.
+- Gestionar precios.
+- Gestionar stock por variante cuando corresponda.
+- Activar o desactivar productos.
+
+Permite visualizar una vista previa antes de guardar.
+
+Las imágenes deben almacenarse en un sistema adecuado y sus referencias deben persistir en PostgreSQL.
+
+Optimiza las fotografías sin perder calidad visual.
+
+---
+
+# 7. TIENDA VIRTUAL CON CARRUSELES, BANNERS Y MOVIMIENTO
+
+Quiero que la tienda virtual deje de parecer un catálogo estático.
+
+Debe tener una presentación visual dinámica, atractiva y profesional, como una tienda comercial moderna.
+
+## 7.1. Carrusel principal
+
+En la parte superior de Inicio incorpora un carrusel grande con:
+
+- Campaña escolar.
+- Ofertas especiales.
+- Nuevos productos.
+- Promociones.
+- Productos destacados.
+- Campañas de temporada.
+
+Características:
+
+- Imágenes horizontales de alta calidad.
+- Transiciones suaves.
+- Cambio automático configurable.
+- Flechas de navegación en computadora.
+- Deslizamiento táctil en celulares.
+- Indicadores de posición.
+- Adaptación responsive.
+- Pausa o control del movimiento cuando el usuario interactúe.
+
+## 7.2. Carruseles de productos
+
+Incorpora secciones horizontales desplazables:
+
+- Productos destacados.
+- Más vendidos.
+- Nuevos ingresos.
+- Ofertas especiales.
+- Recomendados.
+- Útiles escolares.
+- Lapiceros.
+- Cuadernos.
+- Libretas.
+- Mochilas y cartucheras.
+- Artículos de arte.
+
+Cada producto debe mostrar fotografía, nombre, marca, precio y disponibilidad.
+
+Permite desplazarse horizontalmente con el dedo o con controles de navegación.
+
+## 7.3. Categorías visuales
+
+Presenta las categorías mediante imágenes o ilustraciones claras.
+
+Ejemplos:
+
+- Lapiceros.
+- Cuadernos.
+- Libretas.
+- Plumones.
+- Colores.
+- Mochilas.
+- Cartucheras.
+- Manualidades.
+- Artículos de oficina.
+
+Cada categoría debe llevar al catálogo filtrado correspondiente.
+
+## 7.4. Banners administrables
+
+Desde el panel administrativo, el administrador debe poder:
+
+- Crear banners.
+- Subir imágenes.
+- Definir título y subtítulo.
+- Configurar enlaces.
+- Asociar productos o categorías.
+- Establecer fechas de vigencia.
+- Activar o desactivar.
+- Ordenar la posición.
+- Visualizar una vista previa.
+
+Los banners deben mostrarse automáticamente de acuerdo con su vigencia.
+
+## 7.5. Animaciones
+
+Implementa movimientos suaves para:
+
+- Cambios de imágenes.
+- Selección de variantes.
+- Agregar productos al carrito.
+- Cambios de categoría.
+- Indicadores de carga.
+- Confirmaciones de compra.
+
+Respeta las preferencias de movimiento reducido del dispositivo.
+
+No uses animaciones excesivas que dificulten la lectura o hagan lenta la aplicación.
+
+## 7.6. Rendimiento
+
+- Optimiza las imágenes.
+- Utiliza WebP cuando sea apropiado.
+- Carga imágenes progresivamente.
+- Implementa lazy loading.
+- Evita cargar fotografías innecesarias.
+- Mantén una navegación rápida.
+- Agrega textos alternativos.
+
+---
+
+# 8. MEJORAR LA EXPERIENCIA DE COMPRA DEL CLIENTE
+
+La tienda debe ser sencilla y amigable para cualquier persona.
+
+Mejora:
+
+- Página de inicio.
+- Búsqueda.
+- Categorías.
+- Filtros.
+- Catálogo.
+- Detalle de productos.
+- Selección de variantes.
+- Favoritos.
+- Carrito.
+- Checkout.
+- Confirmación.
+- Historial de pedidos.
+- Perfil.
+- Direcciones.
+- Puntos.
+- Notificaciones.
+- Soporte.
+
+El proceso de compra debe ser claro y no contener pasos innecesarios.
+
+El cliente debe conocer:
+
+- Qué producto está comprando.
+- Qué variante seleccionó.
+- Cuántas unidades solicita.
+- Cuál es el precio.
+- Cuál es el total.
+- Qué método de pago utiliza.
+- Cuál es el estado de su pedido.
+
+No permitas comprar variantes sin stock disponible.
+
+Mantén la coherencia de precios, descuentos, IGV y totales en toda la aplicación.
+
+---
+
+# 9. CORREGIR EL ESCÁNER QR Y CÓDIGOS DE BARRAS
+
+Actualmente el lector QR no funciona correctamente.
+
+Necesito que revises su implementación y soluciones el problema real.
+
+No quiero un botón decorativo ni una cámara simulada.
+
+## 9.1. Escáner con cámara
+
+Permite:
+
+- Solicitar permiso de cámara.
+- Mostrar vista previa.
+- Seleccionar cámara trasera en celulares cuando esté disponible.
+- Enfocar automáticamente.
+- Detectar códigos.
+- Leer códigos QR.
+- Leer códigos de barras compatibles.
+- Detener la cámara al cerrar el escáner.
+- Mostrar errores de permisos o inicialización.
+
+## 9.2. Lector USB
+
+Compatibilidad con lectores físicos que funcionan como teclado.
+
+Al recibir un código:
+
+- Detectarlo.
+- Buscar el producto.
+- Mostrar coincidencias.
+- Agregarlo al POS cuando corresponda.
+
+## 9.3. Búsqueda manual
+
+Permitir escribir un código cuando la cámara o el lector no estén disponibles.
+
+## 9.4. Ubicación del escáner
+
+En trabajadores:
+
+- POS.
+- Inventario.
+- Búsqueda de productos.
+- Ingreso de mercadería.
+
+En clientes:
+
+- Incorporar una opción de escaneo para buscar productos, cuando sea compatible con la experiencia de compra.
+
+## 9.5. Resultado del escaneo
+
+Al detectar un código:
+
+1. Identificar el contenido.
+2. Buscar el código en PostgreSQL.
+3. Mostrar el producto.
+4. Mostrar su precio y disponibilidad.
+5. Permitir agregarlo al carrito o POS según el rol.
+6. Informar cuando no exista coincidencia.
+
+Revisa HTTPS, permisos, compatibilidad con Capacitor, inicialización de la cámara, ciclo de vida y manejo de errores.
+
+Prueba el escaneo real con códigos QR y de barras.
+
+---
+
+# 10. REDISEÑAR LOS TICKETS DE VENTA
+
+Te adjunto dos ejemplos de los tickets actuales, uno de 58 mm y otro de 80 mm.
+
+Actualmente tienen una presentación demasiado simple.
+
+Quiero tickets mucho más profesionales, elegantes, comerciales y legibles.
+
+## 10.1. Dirección correcta
+
+La dirección del establecimiento debe ser:
+
+**Av. Víctor Raúl Haya de la Torre, interior 146, distrito de Víctor Larco Herrera, Trujillo, La Libertad, Perú.**
+
+No utilices la dirección anterior de Lima.
+
+## 10.2. Encabezado
+
+Incorpora:
+
+- Nuevo logotipo.
+- Nombre comercial.
+- RUC real configurado.
+- Dirección correcta.
+- Teléfono o WhatsApp si está registrado.
+- Identificación del documento.
+
+No inventes datos tributarios ni comerciales.
+
+## 10.3. Datos de la venta
+
+- Número de venta.
+- Fecha y hora.
+- Cliente.
+- Método de pago.
+- Productos.
+- Cantidades.
+- Precios unitarios.
+- Importes.
+- Descuentos.
+- Subtotal.
+- IGV.
+- Total.
+- Puntos ganados.
+- Mensaje de agradecimiento.
+
+## 10.4. Diseño profesional
+
+Quiero:
+
+- Encabezado limpio.
+- Logotipo proporcionado.
+- Separadores.
+- Alineación correcta.
+- Tipografía legible.
+- Importes alineados a la derecha.
+- Total destacado.
+- Pie comercial.
+- Espaciado adecuado.
+- Buena distribución de contenido.
+
+## 10.5. Formatos de impresión
+
+Para 58 mm:
+- Ajustar automáticamente el contenido.
+- Evitar textos cortados.
+- Evitar desbordamientos.
+- Mantener precios legibles.
+
+Para 80 mm:
+- Aprovechar el ancho adicional.
+- Distribuir mejor la información.
+- Mantener una apariencia profesional.
+
+Incorpora:
+
+- Vista previa.
+- Selección de 58 mm u 80 mm.
+- Impresión térmica.
+- Exportación a PDF.
+- Reimpresión de ventas anteriores con permisos.
+
+## 10.6. Identificación tributaria
+
+Mantén la identificación como ticket comercial interno cuando no se emita un comprobante electrónico autorizado.
+
+No lo presentes como factura, boleta electrónica ni CPE si no se está emitiendo realmente mediante el sistema autorizado correspondiente.
+
+No inventes RUC, autorización SUNAT ni información tributaria.
+
+---
+
+# 11. DIRECCIÓN Y DATOS COMERCIALES
+
+Utiliza la siguiente dirección en la aplicación y en los tickets:
+
+**Víctor Raúl Haya de la Torre, interior 146, Víctor Larco Herrera, Trujillo, La Libertad, Perú.**
+
+La dirección debe poder configurarse desde los datos comerciales del negocio.
+
+Evita mantener direcciones antiguas en componentes, tickets o pantallas.
+
+No inventes otros datos del establecimiento.
+
+---
+
+# 12. CONSERVAR Y MEJORAR LOS 19 MÓDULOS ADMINISTRATIVOS
+
+Conserva los módulos actuales y mejora su diseño y funcionamiento.
+
+Revisa especialmente:
+
+1. Dashboard.
+2. Ventas / POS.
+3. Inventario.
+4. Ingreso de mercadería.
+5. Pedidos por encargo.
+6. Caja.
+7. Devoluciones.
+8. Gastos.
+9. Reportes y exportación Excel.
+10. Proveedores.
+11. Clientes.
+12. Promociones.
+13. Listas escolares.
+14. Categorías y subcategorías.
+15. Marcas.
+16. Auditoría.
+17. Usuarios y roles.
+18. Configuración.
+19. Respaldos y ayuda.
+
+Mantén las funciones y permisos correspondientes.
+
+Mejora tablas, formularios, filtros, indicadores, tarjetas, gráficos, navegación y confirmaciones.
+
+No dejes módulos vacíos ni botones sin acciones reales.
+
+---
+
+# 13. BASE DE DATOS, FINANZAS Y REGLAS DE NEGOCIO
+
+Conserva la base PostgreSQL actual y sus relaciones.
+
+Revisa especialmente:
+
+- Productos.
+- Variantes.
+- Stock.
+- Movimientos de inventario.
+- Ventas.
+- Detalle de ventas.
+- Pedidos.
+- Reservas.
+- Pagos.
+- Caja.
+- Devoluciones.
+- Promociones.
+- Clientes.
+- Fidelización.
+- Puntos.
+- Configuración.
+
+Mantén los cálculos comerciales coherentes.
+
+Verifica:
+
+- IGV configurado al 18%.
+- Precios.
+- Descuentos.
+- Promociones.
+- Totales.
+- Vuelto.
+- Puntos.
+- Stock.
+- Anulaciones.
+- Devoluciones.
+- Movimientos de caja.
+
+No alteres transacciones históricas.
+
+Las operaciones críticas deben ser transaccionales e idempotentes cuando corresponda.
+
+Los datos del POS, inventario y pedidos deben mantenerse sincronizados.
+
+---
+
+# 14. DISEÑO RESPONSIVE Y ACCESIBILIDAD
+
+La aplicación debe funcionar correctamente en:
+
+- Celulares Android.
+- Computadoras.
+- Tablets.
+- Navegadores modernos.
+
+Prueba especialmente anchos de 360, 393 y 412 dp.
+
+En móviles:
+
+- Navegación táctil.
+- Botones cómodos.
+- Tarjetas bien distribuidas.
+- Carruseles deslizables.
+- Formularios fáciles de completar.
+- Imágenes sin deformaciones.
+
+En escritorio:
+
+- Aprovechamiento del espacio.
+- Menús claros.
+- Tablas legibles.
+- Paneles ordenados.
+- Filtros accesibles.
+
+No permitas que los elementos se superpongan o queden cortados.
+
+---
+
+# 15. PRUEBAS OBLIGATORIAS ANTES DE FINALIZAR
+
+No declares que una funcionalidad está terminada solo porque compila.
+
+Debes probar su comportamiento.
+
+## 15.1. Seguridad
+
+- Cliente intentando acceder al dashboard.
+- Cliente intentando abrir el POS.
+- Cliente intentando acceder a inventario.
+- Trabajador intentando entrar a configuración administrativa.
+- Usuario sin sesión intentando acceder a rutas protegidas.
+- Administrador accediendo a sus módulos autorizados.
+
+## 15.2. Catálogo
+
+- Importación del Excel.
+- Detección de duplicados.
+- Relación de categorías y marcas.
+- Visualización de fotografías.
+- Selección de variantes.
+- Cambio de imagen por color.
+- Control de stock por variante.
+
+## 15.3. Escáner
+
+- Permisos de cámara.
+- Lectura QR.
+- Lectura de códigos de barras.
+- Lector USB.
+- Búsqueda manual.
+- Código inexistente.
+- Liberación de cámara.
+
+## 15.4. Tickets
+
+- Formato 58 mm.
+- Formato 80 mm.
+- Datos comerciales.
+- Dirección correcta.
+- Logotipo.
+- Cálculos.
+- Impresión.
+- PDF.
+- Reimpresión.
+
+## 15.5. Tienda
+
+- Carrusel principal.
+- Banners.
+- Carruseles de productos.
+- Navegación táctil.
+- Imágenes.
+- Selección de colores.
+- Carrito.
+- Checkout.
+- Confirmación de pedido.
+
+## 15.6. Rendimiento
+
+- Tiempo de carga.
+- Optimización de imágenes.
+- Navegación.
+- Responsive.
+- Errores de consola.
+- Errores de API.
+- Persistencia de datos.
+
+---
+
+# 16. CONDICIONES DE IMPLEMENTACIÓN
+
+1. Trabaja directamente sobre el proyecto actual.
+2. No entregues únicamente recomendaciones.
+3. No generes una maqueta independiente.
+4. No elimines datos existentes.
+5. No borres tablas ni registros.
+6. No inventes fotografías, precios, stock ni códigos.
+7. No simules funcionalidades.
+8. No expongas el panel administrativo a clientes.
+9. No dejes botones sin funcionalidad.
+10. No cambies credenciales ni variables de entorno sin necesidad.
+11. Mantén las integraciones existentes.
+12. Utiliza migraciones seguras cuando sean necesarias.
+13. Conserva las funcionalidades que ya funcionan.
+14. Documenta los cambios realizados.
+15. Verifica el funcionamiento antes de finalizar.
+
+Si alguna función necesita un servicio externo, credenciales o hardware que no está disponible, indícalo claramente y no afirmes que está probada.
+
+Trabaja por etapas, guarda los avances y ejecuta pruebas después de cada grupo de cambios.
+
+No detengas el trabajo después de presentar un plan: continúa con la implementación real dentro de las capacidades disponibles del entorno.
+
+---
+
+# 17. ENTREGABLES FINALES
+
+Al finalizar, necesito un informe que incluya:
+
+1. Resumen de las mejoras implementadas.
+2. Archivos modificados.
+3. Componentes nuevos.
+4. Correcciones de seguridad.
+5. Roles y permisos verificados.
+6. Productos importados desde Excel.
+7. Productos pendientes de completar.
+8. Mejoras de imágenes y variantes.
+9. Carruseles y banners implementados.
+10. Corrección del escáner.
+11. Nuevo diseño de tickets.
+12. Dirección comercial actualizada.
+13. Pruebas realizadas y resultados.
+14. Errores pendientes.
+15. Instrucciones para probar la versión web.
+16. Instrucciones para generar y probar la versión Android.
+
+Si alguna prueba requiere una cámara, impresora, lector USB o dispositivo físico, especifica qué se pudo probar y qué requiere una prueba real en hardware.
+
+## RESULTADO FINAL ESPERADO
+
+Quiero que María José App se convierta en una aplicación comercial profesional, moderna, segura, visualmente atractiva y fácil de utilizar.
+
+La tienda del cliente debe tener fotografías reales, selección interactiva de colores, carruseles, banners y una experiencia de compra moderna.
+
+El área de trabajadores debe ser práctica para las operaciones diarias, incluyendo POS y escáner funcional.
+
+El área administrativa debe ofrecer control completo de la empresa, con permisos exclusivos.
+
+Los clientes nunca deben poder ingresar a la parte interna del negocio.
+
+Los tickets deben tener una presentación profesional y adaptarse a impresoras de 58 mm y 80 mm.
+
+**Mi prioridad es que el resultado sea una mejora real de la aplicación existente, no una aplicación diferente ni una demostración visual.**

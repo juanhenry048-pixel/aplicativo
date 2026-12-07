@@ -1,0 +1,422 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function hasValidBaseMeta(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isImmutableMeta() {
+      return incoming().userId == existing().userId &&
+             incoming().createdAt == existing().createdAt;
+    }
+
+    function isValidProduct(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.codigoProducto is string && data.codigoProducto.size() >= 1 && data.codigoProducto.size() <= 40 &&
+             (!('codigoBarras' in data) || (data.codigoBarras is string && data.codigoBarras.size() <= 60)) &&
+             data.nombreProducto is string && data.nombreProducto.size() >= 1 && data.nombreProducto.size() <= 160 &&
+             (!('nombreNormalizado' in data) || (data.nombreNormalizado is string && data.nombreNormalizado.size() <= 180)) &&
+             data.categoria is string && data.categoria.size() >= 1 && data.categoria.size() <= 60 &&
+             (!('subcategoria' in data) || (data.subcategoria is string && data.subcategoria.size() <= 60)) &&
+             (!('marca' in data) || (data.marca is string && data.marca.size() <= 60)) &&
+             (!('presentacion' in data) || (data.presentacion is string && data.presentacion.size() <= 60)) &&
+             (!('coloresDisponibles' in data) || (data.coloresDisponibles is list && data.coloresDisponibles.size() <= 20)) &&
+             data.precioVenta is number && data.precioVenta >= 0 && data.precioVenta <= 10000000 &&
+             (!('precioCompraReferencia' in data) || (data.precioCompraReferencia is number && data.precioCompraReferencia >= 0 && data.precioCompraReferencia <= 10000000)) &&
+             data.stockActual is int && data.stockActual >= 0 && data.stockActual <= 1000000 &&
+             data.stockMinimo is int && data.stockMinimo >= 0 && data.stockMinimo <= 100000 &&
+             (!('cantidadReservada' in data) || (data.cantidadReservada is int && data.cantidadReservada >= 0 && data.cantidadReservada <= 1000000)) &&
+             (!('estante' in data) || (data.estante is string && data.estante.size() <= 30)) &&
+             (!('nivel' in data) || (data.nivel is string && data.nivel.size() <= 30)) &&
+             (!('posicion' in data) || (data.posicion is string && data.posicion.size() <= 30)) &&
+             (!('imagenUrl' in data) || (data.imagenUrl is string && data.imagenUrl.size() <= 500)) &&
+             (!('requiereCompletarPrecio' in data) || data.requiereCompletarPrecio is bool) &&
+             (!('destacado' in data) || data.destacado is bool) &&
+             data.estado in ['Activo', 'Inactivo'];
+    }
+
+    function isValidSale(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.numeroVenta is string && data.numeroVenta.size() >= 1 && data.numeroVenta.size() <= 30 &&
+             data.clienteNombre is string && data.clienteNombre.size() >= 1 && data.clienteNombre.size() <= 120 &&
+             data.metodoPago in ['Efectivo', 'Yape'] &&
+             data.subtotal is number && data.subtotal >= 0 &&
+             data.igv is number && data.igv >= 0 &&
+             data.total is number && data.total >= 0 &&
+             data.origen in ['POS', 'PEDIDO', 'WEB'] &&
+             data.estado in ['Completada', 'Anulada'] &&
+             data.operacionUuid is string && data.operacionUuid.size() >= 1 && data.operacionUuid.size() <= 80 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 100;
+    }
+
+    function isValidKardex(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.productoId is string && data.productoId.size() >= 1 && data.productoId.size() <= 128 &&
+             data.nombreProducto is string && data.nombreProducto.size() >= 1 && data.nombreProducto.size() <= 160 &&
+             data.tipoMovimiento in ['Ingreso', 'Venta', 'Ajuste', 'Devolucion', 'Anulacion'] &&
+             data.cantidad is int && data.cantidad >= -1000000 && data.cantidad <= 1000000 &&
+             data.stockAnterior is int && data.stockAnterior >= 0 &&
+             data.stockNuevo is int && data.stockNuevo >= 0;
+    }
+
+    function isValidSupplier(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.ruc is string && data.ruc.size() == 11 &&
+             data.razonSocial is string && data.razonSocial.size() >= 1 && data.razonSocial.size() <= 160 &&
+             data.estadoSunat is string && data.estadoSunat.size() <= 40 &&
+             data.condicionSunat is string && data.condicionSunat.size() <= 40 &&
+             data.estadoVerificacion is string && data.estadoVerificacion.size() <= 60 &&
+             data.estado in ['Activo', 'Inactivo'];
+    }
+
+    function isValidPurchaseOrder(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.numeroOrden is string && data.numeroOrden.size() >= 1 && data.numeroOrden.size() <= 30 &&
+             data.proveedorId is string && data.proveedorId.size() >= 1 && data.proveedorId.size() <= 128 &&
+             data.proveedorNombre is string && data.proveedorNombre.size() >= 1 && data.proveedorNombre.size() <= 160 &&
+             data.totalEstimado is number && data.totalEstimado >= 0 &&
+             data.estado in ['Pendiente', 'Parcial', 'Recibida', 'Cancelada'] &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 100;
+    }
+
+    function isValidGoodsReceipt(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.numeroIngreso is string && data.numeroIngreso.size() >= 1 && data.numeroIngreso.size() <= 30 &&
+             data.modo in ['Directo', 'OC'] &&
+             data.totalIngreso is number && data.totalIngreso >= 0 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 100;
+    }
+
+    function isValidOrder(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.codigoPedido is string && data.codigoPedido.size() >= 1 && data.codigoPedido.size() <= 30 &&
+             data.clienteNombre is string && data.clienteNombre.size() >= 1 && data.clienteNombre.size() <= 120 &&
+             data.totalEstimado is number && data.totalEstimado >= 0 &&
+             data.estado in ['Pendiente', 'En Proceso', 'Listo', 'Entregado', 'Cancelado'] &&
+             data.tipoPedido in ['Encargo', 'Web'] &&
+             data.modalidadEntrega in ['Recojo', 'Delivery'] &&
+             data.operacionUuid is string && data.operacionUuid.size() >= 1 && data.operacionUuid.size() <= 80 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 100;
+    }
+
+    function isValidCashShift(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.estado in ['Abierta', 'Cerrada'] &&
+             data.saldoInicial is number && data.saldoInicial >= 0 &&
+             data.saldoEsperado is number &&
+             data.totalVentasEfectivo is number && data.totalVentasEfectivo >= 0 &&
+             data.totalVentasYape is number && data.totalVentasYape >= 0;
+    }
+
+    function isValidCashMovement(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.cajaId is string && data.cajaId.size() >= 1 && data.cajaId.size() <= 128 &&
+             data.tipo in ['VENTA_EFECTIVO', 'VENTA_YAPE', 'INGRESO_ADICIONAL', 'RETIRO', 'GASTO_CAJA', 'DEVOLUCION_EFECTIVO'] &&
+             data.metodoPago in ['Efectivo', 'Yape'] &&
+             data.monto is number && data.monto >= 0 &&
+             data.descripcion is string && data.descripcion.size() >= 1 && data.descripcion.size() <= 200;
+    }
+
+    function isValidReturn(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.numeroDevolucion is string && data.numeroDevolucion.size() >= 1 && data.numeroDevolucion.size() <= 30 &&
+             data.ventaId is string && data.ventaId.size() >= 1 && data.ventaId.size() <= 128 &&
+             data.numeroVenta is string && data.numeroVenta.size() >= 1 && data.numeroVenta.size() <= 30 &&
+             data.tipoOperacion in ['Devolucion', 'Cambio'] &&
+             data.motivo is string && data.motivo.size() >= 1 && data.motivo.size() <= 200 &&
+             data.totalDevuelto is number && data.totalDevuelto >= 0 &&
+             data.reembolsoCaja is bool &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 50;
+    }
+
+    function isValidExpense(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.categoriaGasto is string && data.categoriaGasto.size() >= 1 && data.categoriaGasto.size() <= 60 &&
+             data.descripcion is string && data.descripcion.size() >= 1 && data.descripcion.size() <= 200 &&
+             data.importe is number && data.importe > 0 &&
+             data.metodoPago in ['Efectivo', 'Yape'] &&
+             data.pagadoDesdeCaja is bool;
+    }
+
+    function isValidCustomer(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.nombreCliente is string && data.nombreCliente.size() >= 1 && data.nombreCliente.size() <= 120 &&
+             data.puntosActuales is int && data.puntosActuales >= 0 &&
+             data.puntosAcumuladosHistorico is int && data.puntosAcumuladosHistorico >= 0 &&
+             data.nivelCliente in ['Nuevo', 'Frecuente', 'VIP'] &&
+             data.estado in ['Activo', 'Inactivo'];
+    }
+
+    function isValidPromotion(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.nombrePromocion is string && data.nombrePromocion.size() >= 1 && data.nombrePromocion.size() <= 120 &&
+             data.tipoDescuento in ['Porcentaje', 'Importe', '2x1', 'PrecioEspecial', 'PorCantidad'] &&
+             data.valorDescuento is number && data.valorDescuento >= 0 &&
+             data.cantidadMinima is int && data.cantidadMinima >= 1 &&
+             data.aplicaA in ['General', 'Categoria', 'Producto'] &&
+             data.fechaInicio is string && data.fechaInicio.size() == 10 &&
+             data.fechaFin is string && data.fechaFin.size() == 10 &&
+             data.estado in ['Activa', 'Inactiva'];
+    }
+
+    function isValidSchoolList(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.colegioNombre is string && data.colegioNombre.size() >= 1 && data.colegioNombre.size() <= 120 &&
+             data.gradoNombre is string && data.gradoNombre.size() >= 1 && data.gradoNombre.size() <= 80 &&
+             data.nivel in ['Inicial', 'Primaria', 'Secundaria'] &&
+             data.anioEscolar is int && data.anioEscolar >= 2020 && data.anioEscolar <= 2100 &&
+             data.estado in ['Activa', 'Inactiva'] &&
+             data.items is list && data.items.size() <= 100;
+    }
+
+    function isValidTaxonomy(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.tipo in ['Categoria', 'Subcategoria', 'Marca'] &&
+             data.nombre is string && data.nombre.size() >= 1 && data.nombre.size() <= 80 &&
+             data.estado in ['Activo', 'Inactivo'];
+    }
+
+    function isValidAddress(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.alias is string && data.alias.size() >= 1 && data.alias.size() <= 60 &&
+             data.direccion is string && data.direccion.size() >= 1 && data.direccion.size() <= 200 &&
+             data.ciudad is string && data.ciudad.size() >= 1 && data.ciudad.size() <= 80 &&
+             data.esPrincipal is bool;
+    }
+
+    function isValidSupportTicket(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.codigoTicket is string && data.codigoTicket.size() >= 1 && data.codigoTicket.size() <= 30 &&
+             data.motivo is string && data.motivo.size() >= 1 && data.motivo.size() <= 100 &&
+             data.detalle is string && data.detalle.size() >= 1 && data.detalle.size() <= 1000 &&
+             data.estado in ['Abierto', 'En Revision', 'Resuelto'];
+    }
+
+    function isValidNotification(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 120 &&
+             data.mensaje is string && data.mensaje.size() >= 1 && data.mensaje.size() <= 400 &&
+             data.tipo in ['PEDIDO', 'SOPORTE', 'PRIVACIDAD', 'SISTEMA'] &&
+             data.leida is bool;
+    }
+
+    function isValidAuditLog(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.usuarioNombre is string && data.usuarioNombre.size() >= 1 && data.usuarioNombre.size() <= 120 &&
+             data.accion is string && data.accion.size() >= 1 && data.accion.size() <= 60 &&
+             data.entidadAfectada is string && data.entidadAfectada.size() >= 1 && data.entidadAfectada.size() <= 60 &&
+             data.detalle is string && data.detalle.size() <= 500;
+    }
+
+    function isValidBanner(data, userId) {
+      return hasValidBaseMeta(data, userId) &&
+             data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 120 &&
+             (!('subtitulo' in data) || (data.subtitulo is string && data.subtitulo.size() <= 240)) &&
+             (!('textoBoton' in data) || (data.textoBoton is string && data.textoBoton.size() <= 60)) &&
+             (!('imagenUrl' in data) || (data.imagenUrl is string && data.imagenUrl.size() <= 500)) &&
+             (!('accionTipo' in data) || data.accionTipo in ['Tab', 'Categoria', 'Ofertas', 'Listas', 'Producto']) &&
+             (!('accionDestino' in data) || (data.accionDestino is string && data.accionDestino.size() <= 120)) &&
+             (!('orden' in data) || (data.orden is int && data.orden >= 0 && data.orden <= 1000)) &&
+             data.activo is bool &&
+             (!('fechaInicio' in data) || (data.fechaInicio is string && data.fechaInicio.size() <= 10)) &&
+             (!('fechaFin' in data) || (data.fechaFin is string && data.fechaFin.size() <= 10)) &&
+             (!('colorAcentoHex' in data) || (data.colorAcentoHex is string && data.colorAcentoHex.size() <= 12));
+    }
+
+    match /users/{userId} {
+      match /products/{productId} {
+        allow get: if isOwner(userId) && isValidId(productId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(productId) && isValidProduct(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(productId) && isImmutableMeta() && isValidProduct(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      match /sales/{saleId} {
+        allow get: if isOwner(userId) && isValidId(saleId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(saleId) && isValidSale(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(saleId) && isImmutableMeta() && isValidSale(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'motivoAnulacion', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(saleId);
+      }
+
+      match /kardex/{movementId} {
+        allow get: if isOwner(userId) && isValidId(movementId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(movementId) && isValidKardex(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      match /suppliers/{supplierId} {
+        allow get: if isOwner(userId) && isValidId(supplierId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(supplierId) && isValidSupplier(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(supplierId) && isImmutableMeta() && isValidSupplier(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(supplierId);
+      }
+
+      match /purchaseOrders/{orderId} {
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(orderId) && isValidPurchaseOrder(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(orderId) && isImmutableMeta() && isValidPurchaseOrder(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(orderId);
+      }
+
+      match /goodsReceipts/{receiptId} {
+        allow get: if isOwner(userId) && isValidId(receiptId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(receiptId) && isValidGoodsReceipt(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      match /orders/{orderId} {
+        allow get: if isOwner(userId) && isValidId(orderId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(orderId) && isValidOrder(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(orderId) && isImmutableMeta() && isValidOrder(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(orderId);
+      }
+
+      match /cashShifts/{shiftId} {
+        allow get: if isOwner(userId) && isValidId(shiftId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(shiftId) && isValidCashShift(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(shiftId) && isImmutableMeta() && isValidCashShift(incoming(), userId);
+        allow delete: if false;
+      }
+
+      match /cashMovements/{movementId} {
+        allow get: if isOwner(userId) && isValidId(movementId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(movementId) && isValidCashMovement(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      match /returns/{returnId} {
+        allow get: if isOwner(userId) && isValidId(returnId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(returnId) && isValidReturn(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      match /expenses/{expenseId} {
+        allow get: if isOwner(userId) && isValidId(expenseId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(expenseId) && isValidExpense(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(expenseId) && isImmutableMeta() && isValidExpense(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(expenseId);
+      }
+
+      match /customers/{customerId} {
+        allow get: if isOwner(userId) && isValidId(customerId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(customerId) && isValidCustomer(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(customerId) && isImmutableMeta() && isValidCustomer(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(customerId);
+      }
+
+      match /promotions/{promotionId} {
+        allow get: if isOwner(userId) && isValidId(promotionId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(promotionId) && isValidPromotion(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(promotionId) && isImmutableMeta() && isValidPromotion(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(promotionId);
+      }
+
+      match /schoolLists/{listId} {
+        allow get: if isOwner(userId) && isValidId(listId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(listId) && isValidSchoolList(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(listId) && isImmutableMeta() && isValidSchoolList(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(listId);
+      }
+
+      match /taxonomies/{taxonomyId} {
+        allow get: if isOwner(userId) && isValidId(taxonomyId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(taxonomyId) && isValidTaxonomy(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(taxonomyId) && isImmutableMeta() && isValidTaxonomy(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(taxonomyId);
+      }
+
+      match /addresses/{addressId} {
+        allow get: if isOwner(userId) && isValidId(addressId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(addressId) && isValidAddress(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(addressId) && isImmutableMeta() && isValidAddress(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(addressId);
+      }
+
+      match /supportTickets/{ticketId} {
+        allow get: if isOwner(userId) && isValidId(ticketId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(ticketId) && isValidSupportTicket(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(ticketId) && isImmutableMeta() && isValidSupportTicket(incoming(), userId);
+        allow delete: if false;
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isOwner(userId) && isValidId(notificationId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(notificationId) && isValidNotification(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(notificationId) && isImmutableMeta() && isValidNotification(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['leida', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(notificationId);
+      }
+
+      match /auditLogs/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(auditId) && isValidAuditLog(incoming(), userId);
+        allow update, delete: if false;
+      }
+
+      match /banners/{bannerId} {
+        allow get: if isOwner(userId) && isValidId(bannerId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(bannerId) && isValidBanner(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(bannerId) && isImmutableMeta() && isValidBanner(incoming(), userId);
+        allow delete: if isOwner(userId) && isValidId(bannerId);
+      }
+
+      match /settings/{settingId} {
+        allow get: if isOwner(userId) && isValidId(settingId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(settingId) && hasValidBaseMeta(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(settingId) && isImmutableMeta() && hasValidBaseMeta(incoming(), userId);
+        allow delete: if false;
+      }
+    }
+  }
+}

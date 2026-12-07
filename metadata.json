@@ -1,0 +1,6 @@
+{
+  "name": "María José App",
+  "description": "Aplicación móvil nativa para gestión comercial, inventario, alertas de stock bajo y registro de ventas de MARÍA JOSÉ APP.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
